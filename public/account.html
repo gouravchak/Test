@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My orders — Koyel's Collection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="container">
+      <span>Every order is confirmed personally — payment over WhatsApp, no card needed.</span>
+      <span>Support: <a data-wa href="#" target="_blank" rel="noopener">WhatsApp us</a></span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="/"><span class="dot"></span>Koyel's Collection</a>
+      <nav class="main-nav">
+        <a href="/#shop">Shop</a>
+        <a href="/#shop" data-cat="Sarees">Sarees</a>
+        <a href="/#shop" data-cat="Kurtis">Kurtis</a>
+        <a href="/#shop" data-cat="Suits">Suits</a>
+        <a href="/#shop" data-cat="Lehengas">Lehengas</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-sm" id="ac-signin" href="/auth.html?next=account">Sign in</a>
+        <button class="cart-btn" id="cart-toggle" aria-label="Open cart">Cart <span class="cart-count" id="cart-count">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      <div class="page-head">
+        <div class="crumb" id="ac-hello">Sign in to see your orders</div>
+        <h1>My orders</h1>
+      </div>
+      <div id="orders-list"><p style="color:var(--ink-soft)">Loading…</p></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="f-bottom" style="margin:0;padding:0;border:none">
+        <span>© 2026 Koyel's Collection</span>
+        <a data-wa href="#" target="_blank" rel="noopener" style="color:var(--gold-soft)">WhatsApp support</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Reuse cart drawer -->
+  <div class="drawer-veil" id="drawer-veil"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Your cart" aria-hidden="true">
+    <div class="cart-head">
+      <h3>Your cart</h3>
+      <button class="icon-btn" id="cart-close" aria-label="Close cart">✕</button>
+    </div>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="cart-foot" id="cart-foot" hidden>
+      <div class="cart-total-row"><span>Total</span><strong id="cart-total">₹0</strong></div>
+      <a class="btn" id="checkout-btn" href="/#shop" style="width:100%">Checkout</a>
+      <p class="cart-note">Payment is confirmed with us on WhatsApp after you place the order.</p>
+    </div>
+  </aside>
+
+  <script src="app.js"></script>
+  <script>
+    initCommon().then(() => {
+      const u = Auth.user();
+      const list = $('#orders-list');
+      $('#cart-count').textContent = Cart.count();
+
+      const openCart = (o) => {
+        $('#cart-drawer').classList.toggle('open', o);
+        $('#drawer-veil').classList.toggle('open', o);
+        if (o) renderCart();
+      };
+      $('#cart-toggle').addEventListener('click', () => openCart(true));
+      $('#cart-close').addEventListener('click', () => openCart(false));
+      $('#drawer-veil').addEventListener('click', () => openCart(false));
+      $('#checkout-btn').addEventListener('click', (e) => {
+        e.preventDefault();
+        openCart(false);
+        location.href = '/#shop';
+      });
+
+      if (!u) {
+        list.innerHTML = `<div class="notice notice-error" style="margin-bottom:16px">You need an account to see your orders.</div>
+          <button class="btn" id="go-signin">Sign in or create account</button>`;
+        $('#ac-hello').textContent = 'Sign in to see your orders';
+        $('#ac-signin').style.display = 'none';
+        $('#go-signin').addEventListener('click', () => (location.href = '/auth.html?next=account'));
+        return;
+      }
+      $('#ac-signin').style.display = 'none';
+      $('#ac-hello').textContent = `Hi, ${u.name} — your orders, and where they stand.`;
+
+      onCartChanged = () => { $('#cart-count').textContent = Cart.count(); renderCart(); };
+
+      API.get('/api/orders/mine')
+        .then((orders) => {
+          if (!orders.length) {
+            list.innerHTML = `<div class="cart-empty"><div class="big">No orders yet</div>
+              <p style="color:var(--ink-soft)">When you order, each one shows up here with its payment status.</p></div>
+              <a class="btn" href="/#shop">Browse the collection</a>`;
+            return;
+          }
+          const badge = { pending: ['badge-pending', 'Awaiting payment'], confirmed: ['badge-confirmed', 'Confirmed — dispatching'], cancelled: ['badge-cancelled', 'Cancelled'] };
+          list.innerHTML = orders.map((o) => `
+            <div class="order-card">
+              <div class="oc-top">
+                <div><div class="order-id">Order #${o.id}</div><div class="order-date">${new Date(o.created_at + 'Z').toLocaleString()}</div></div>
+                <span class="badge ${badge[o.status]?.[0] || 'badge-pending'}">${badge[o.status]?.[1] || esc(o.status)}</span>
+              </div>
+              <ul class="oc-items">
+                ${o.items.map((i) => `<li><span>${esc(i.product_name)}${esc(i.size) ? ` (${esc(i.size)})` : ''} × ${i.quantity}</span><strong>${money(i.unit_price * i.quantity)}</strong></li>`).join('')}
+              </ul>
+              <div class="oc-foot">
+                <div>
+                  <span class="oc-total">${money(o.total)}</span>
+                  ${o.status === 'pending' ? `<button class="btn btn-wa btn-sm" style="margin-left:10px" data-wa-order="${o.id}">Confirm on WhatsApp</button>` : ''}
+                </div>
+                ${o.whatsapp_confirmed_at ? `<span class="dim" style="font-size:12px">Confirmed ${new Date(o.whatsapp_confirmed_at).toLocaleString()}</span>` : ''}
+              </div>
+            </div>`).join('');
+          list.querySelectorAll('[data-wa-order]').forEach((b) => b.addEventListener('click', async () => {
+            const o = orders.find((x) => x.id === Number(b.dataset.waOrder));
+            const link = `https://wa.me/${waNumber}?text=${encodeURIComponent(`Hello! I need to confirm payment for order #${o.id} (${money(o.total)}).` )}`;
+            window.open(link, '_blank');
+          }));
+        })
+        .catch((e) => { list.innerHTML = `<div class="notice notice-error">${esc(e.message)}</div>`; });
+    });
+  </script>
+</body>
+</html>

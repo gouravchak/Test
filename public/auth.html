@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in — Koyel's Collection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="auth-page">
+    <aside class="auth-side">
+      <a class="logo" href="/"><span class="dot"></span>Koyel's Collection</a>
+      <div>
+        <h1>Your thread, <em>your</em> wardrobe.</h1>
+        <p class="side-quote" style="margin-top:20px">“A women's house in Kolkata — made by hand, kept with care.”</p>
+      </div>
+      <ul>
+        <li>Track every order in one place</li>
+        <li>Payment confirmed personally on WhatsApp</li>
+        <li>Dispatch within 2 days of confirmation</li>
+        <li style="margin-top:14px"><a class="btn btn-gold btn-sm" data-wa href="#">Questions? WhatsApp us</a></li>
+      </ul>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <a class="auth-back" href="/">← Back to the shop</a>
+        <div class="auth-tabs" style="margin-top:14px">
+          <button id="tab-login" class="active">Sign in</button>
+          <button id="tab-signup">Create account</button>
+        </div>
+
+        <form id="login-form" class="auth-form active" novalidate>
+          <div id="li-main">
+            <h2>Welcome back</h2>
+            <div class="field"><label for="li-email">Email</label><input id="li-email" type="email" required autocomplete="email" placeholder="you@example.com" /></div>
+            <div class="field"><label for="li-pass">Password</label><input id="li-pass" type="password" required autocomplete="current-password" placeholder="Your password" /></div>
+            <div class="notice notice-error" id="li-error" hidden></div>
+            <button class="btn" type="submit" id="li-btn" style="width:100%">Sign in</button>
+          </div>
+
+          <div class="auth-divider"><span>Or sign in with your mobile</span></div>
+          <div id="li-otp">
+            <div class="field"><label for="li-otp-phone">Mobile number</label><input id="li-otp-phone" inputmode="numeric" autocomplete="tel" placeholder="98XXXXXXXX" /></div>
+            <button class="btn btn-ghost" type="button" id="li-otp-send">Send code</button>
+            <div id="li-otp-code-wrap" hidden>
+              <div class="notice notice-ok" id="li-dev" hidden></div>
+              <div class="field"><label for="li-otp-code">OTP code</label><input id="li-otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" /></div>
+              <div class="notice notice-error" id="li-otp-error" hidden></div>
+              <button class="btn" type="button" id="li-otp-verify" style="width:100%">Sign in</button>
+              <button class="btn btn-ghost" type="button" id="li-otp-resend">Resend code</button>
+            </div>
+          </div>
+        </form>
+
+        <form id="signup-form" class="auth-form" novalidate>
+          <div id="su-main">
+            <h2>Create your account</h2>
+            <div class="field"><label for="su-name">Full name</label><input id="su-name" required autocomplete="name" placeholder="Your name" /></div>
+            <div class="field"><label for="su-email">Email</label><input id="su-email" type="email" required autocomplete="email" placeholder="you@example.com" /></div>
+            <div class="field"><label for="su-phone">Phone <span class="hint">(OTP verification & WhatsApp orders)</span></label><input id="su-phone" required autocomplete="tel" inputmode="tel" placeholder="98XXXXXXXX" /></div>
+            <div class="field"><label for="su-pass">Password</label><input id="su-pass" type="password" required autocomplete="new-password" minlength="6" placeholder="At least 6 characters" /></div>
+            <div class="notice notice-error" id="su-error" hidden></div>
+            <button class="btn" type="submit" id="su-btn" style="width:100%">Verify phone &amp; create account</button>
+            <p class="hint" style="margin-top:10px">We send a one-time code to your mobile before your account is created.</p>
+          </div>
+          <div id="su-otp" hidden>
+            <h2>Verify your number</h2>
+            <p class="hint" id="su-otp-msg"></p>
+            <div class="notice notice-ok" id="su-dev" hidden></div>
+            <div class="field"><label for="su-code">OTP code</label><input id="su-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" /></div>
+            <div class="notice notice-error" id="su-otp-error" hidden></div>
+            <button class="btn" type="button" id="su-verify" style="width:100%">Verify &amp; create account</button>
+            <button class="btn btn-ghost" type="button" id="su-resend">Resend code</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    initCommon().then(() => {
+      const next = new URLSearchParams(location.search).get('next');
+      const dest = next === 'checkout' ? '/' : next === 'account' ? '/account.html' : next === 'admin' ? '/admin.html' : '/';
+      const show = (which) => {
+        document.querySelectorAll('.auth-form').forEach((f) => f.classList.remove('active'));
+        document.querySelectorAll('.auth-tabs button').forEach((b) => b.classList.remove('active'));
+        $(`#${which}-form`).classList.add('active');
+        $(`#tab-${which === 'login' ? 'login' : 'signup'}`).classList.add('active');
+      };
+      $('#tab-login').addEventListener('click', () => show('login'));
+      $('#tab-signup').addEventListener('click', () => show('signup'));
+
+      // ---------- cooldown timers for resend buttons ----------
+      function cooldown(btn, seconds, labelFn) {
+        const label = labelFn ? labelFn() : btn.textContent;
+        const end = Date.now() + seconds * 1000;
+        btn.disabled = true;
+        const tick = () => {
+          const left = Math.ceil((end - Date.now()) / 1000);
+          btn.disabled = left > 0;
+          btn.textContent = left > 0 ? `Resend code (${left}s)` : label;
+          if (left > 0) setTimeout(tick, 1000);
+        };
+        tick();
+      }
+
+      // ---------- sign in: password or OTP ----------
+      $('#login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const err = $('#li-error');
+        err.hidden = true;
+        $('#li-btn').disabled = true;
+        try {
+          const r = await API.post('/api/auth/login', { email: $('#li-email').value, password: $('#li-pass').value });
+          Auth.save(r.token, r.user);
+          location.href = r.user.is_admin ? '/admin.html' : dest;
+        } catch (ex) {
+          err.textContent = ex.message;
+          err.hidden = false;
+        } finally {
+          $('#li-btn').disabled = false;
+        }
+      });
+
+      let liOtpPhone = '';
+      async function sendLoginOtp() {
+        liOtpPhone = $('#li-otp-phone').value.replace(/\D/g, '');
+        const err = $('#li-otp-error');
+        err.hidden = true;
+        $('#li-otp-send').disabled = true;
+        try {
+          const r = await API.post('/api/auth/otp/request', { phone: liOtpPhone, purpose: 'login' });
+          $('#li-otp-code-wrap').hidden = false;
+          $('#li-dev').textContent = r.dev_code ? `Dev mode — your code is ${r.dev_code} (no SMS service is set up yet).` : `Check your mobile ${r.phone}.`;
+          $('#li-dev').hidden = !r.dev_code;
+          cooldown($('#li-otp-resend'), r.resend_after || 60);
+        } catch (ex) {
+          err.textContent = ex.message;
+          err.hidden = false;
+        } finally {
+          $('#li-otp-send').disabled = false;
+        }
+      }
+      $('#li-otp-send').addEventListener('click', sendLoginOtp);
+      $('#li-otp-resend').addEventListener('click', sendLoginOtp);
+
+      $('#li-otp-verify').addEventListener('click', async () => {
+        const err = $('#li-otp-error');
+        err.hidden = true;
+        $('#li-otp-verify').disabled = true;
+        try {
+          const r = await API.post('/api/auth/otp/verify', { phone: liOtpPhone, code: $('#li-otp-code').value, purpose: 'login' });
+          Auth.save(r.token, r.user);
+          location.href = r.user.is_admin ? '/admin.html' : dest;
+        } catch (ex) {
+          err.textContent = ex.message;
+          err.hidden = false;
+        } finally {
+          $('#li-otp-verify').disabled = false;
+        }
+      });
+
+      // ---------- sign up: request OTP, then verify ----------
+      let suOtp = null; // { phone, expires_in, resend_after, dev_code }
+      $('#signup-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const err = $('#su-error');
+        err.hidden = true;
+        const phone = $('#su-phone').value.replace(/\D/g, '');
+        if (phone.length !== 10) { err.textContent = 'Enter a 10-digit mobile number'; err.hidden = false; return; }
+        $('#su-btn').disabled = true;
+        try {
+          const r = await API.post('/api/auth/otp/request', {
+            phone,
+            purpose: 'signup',
+            payload: { name: $('#su-name').value, email: $('#su-email').value, password: $('#su-pass').value },
+          });
+          suOtp = { ...r, phone };
+          $('#su-main').hidden = true;
+          $('#su-otp').hidden = false;
+          $('#su-otp-msg').textContent = `Enter the code we sent to ${suOtp.phone}.`;
+          $('#su-dev').textContent = r.dev_code ? `Dev mode — your code is ${r.dev_code} (no SMS service is set up yet).` : `We sent the code to ${r.phone}.`;
+          $('#su-dev').hidden = !r.dev_code;
+          $('#su-verify').disabled = false;
+          cooldown($('#su-resend'), r.resend_after || 60);
+        } catch (ex) {
+          err.textContent = ex.message;
+          err.hidden = false;
+        } finally {
+          $('#su-btn').disabled = false;
+        }
+      });
+
+      function sendSignupOtp() {
+        $('#su-otp').hidden = true;
+        $('#su-error').hidden = true;
+        $('#signup-form').requestSubmit();
+      }
+      $('#su-resend').addEventListener('click', sendSignupOtp);
+
+      $('#su-verify').addEventListener('click', async () => {
+        const err = $('#su-otp-error');
+        err.hidden = true;
+        $('#su-verify').disabled = true;
+        try {
+          const r = await API.post('/api/auth/otp/verify', { phone: suOtp.phone, code: $('#su-code').value, purpose: 'signup' });
+          Auth.save(r.token, r.user);
+          location.href = dest;
+        } catch (ex) {
+          err.textContent = ex.message;
+          err.hidden = false;
+        } finally {
+          $('#su-verify').disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Koyel's Collection — Women's Wardrobe</title>
+  <meta name="description" content="Koyel's Collection, Kolkata: sarees, kurtis, suits, lehengas and more. Order online, confirm payment over WhatsApp." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="container">
+      <span>Every order is confirmed personally — payment over WhatsApp, no card needed.</span>
+      <span>Support: <a id="wa-support" data-wa href="#" target="_blank" rel="noopener">WhatsApp us</a></span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="/"><span class="dot"></span>Koyel's Collection</a>
+      <nav class="main-nav">
+        <a href="#shop">Shop</a>
+        <a href="#shop" data-cat="Sarees">Sarees</a>
+        <a href="#shop" data-cat="Kurtis">Kurtis</a>
+        <a href="#shop" data-cat="Suits">Suits</a>
+        <a href="#shop" data-cat="Lehengas">Lehengas</a>
+      </nav>
+      <div class="header-actions">
+        <span class="auth-chip" id="auth-chip" hidden>
+          <span id="auth-chip-name"></span> ·
+          <a id="orders-link" href="/account.html" style="font-weight:700">My orders</a> ·
+          <button id="logout-btn" class="btn btn-ghost btn-sm" style="padding:5px 12px">Sign out</button>
+        </span>
+        <a class="btn btn-ghost btn-sm" id="signin-btn" href="/auth.html">Sign in</a>
+        <button class="cart-btn" id="cart-toggle" aria-label="Open cart">Cart <span class="cart-count" id="cart-count">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div>
+        <p class="hero-kicker">The women's house, Kolkata</p>
+        <h1>Woven for <em>every</em> occasion.</h1>
+        <p class="hero-sub">Sarees, kurtis, suits and lehengas, cut and finished in-house. Order on the site, confirm payment in one WhatsApp message — that's the whole process.</p>
+        <div class="hero-ctas">
+          <a class="btn" href="#shop">Browse the collection</a>
+          <a class="btn btn-ghost" href="/auth.html">Create an account</a>
+        </div>
+        <div class="hero-pay">
+          <span class="wa-badge">✓</span>
+          <span><strong>WhatsApp payment</strong> — we confirm your order and amount personally before dispatch.</span>
+        </div>
+      </div>
+      <figure class="hero-art" aria-hidden="true">
+        <div class="frame"></div>
+        <img src="https://images.unsplash.com/photo-1595777457583-94e3d0393099?w=900&q=80" alt="" loading="eager" />
+        <figcaption>This season: Georgette &amp; zari, hand-finished in Kolkata</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="shop" id="shop">
+    <div class="container">
+      <div class="shop-head">
+        <div>
+          <h2>The collection</h2>
+          <div class="count-note" id="count-note"></div>
+        </div>
+      </div>
+      <div class="shop-tools">
+        <input class="search" id="search" type="search" placeholder="Search the collection…" aria-label="Search the collection" />
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="product-grid" id="product-grid" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="cols">
+        <div>
+          <div class="flogo">Koyel's Collection</div>
+          <p>A women's house in Kolkata, for those who care about how things are made. Order online, confirm payment on WhatsApp, and it reaches you within two days.</p>
+        </div>
+        <div>
+          <h4>Shop</h4>
+          <ul>
+            <li><a href="#shop">All pieces</a></li>
+            <li><a href="#shop" data-cat="Sarees">Sarees</a></li>
+            <li><a href="#shop" data-cat="Suits">Suits</a></li>
+            <li><a href="/account.html">My orders</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Payment &amp; support</h4>
+          <p style="margin-bottom:10px">We don't take cards online. Place your order, then complete payment with our team on WhatsApp — simple and personal.</p>
+          <ul>
+            <li><a id="wa-support-2" data-wa href="#" target="_blank" rel="noopener">WhatsApp us</a></li>
+            <li>Dispatch within 2 days of confirmation</li>
+          </ul>
+        </div>
+      </div>
+      <div class="f-bottom">
+        <span>© 2026 Koyel's Collection</span>
+        <span>Kolkata, West Bengal · admin@koyelcollection.in</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cart drawer -->
+  <div class="drawer-veil" id="drawer-veil"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Your cart" aria-hidden="true">
+    <div class="cart-head">
+      <h3>Your cart</h3>
+      <button class="icon-btn" id="cart-close" aria-label="Close cart">✕</button>
+    </div>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="cart-foot" id="cart-foot" hidden>
+      <div class="cart-total-row"><span>Total</span><strong id="cart-total">₹0</strong></div>
+      <button class="btn" id="checkout-btn" style="width:100%">Checkout</button>
+      <p class="cart-note">Payment is confirmed with us on WhatsApp after you place the order.</p>
+    </div>
+  </aside>
+
+  <!-- Checkout modal -->
+  <div class="modal-veil" id="checkout-veil" role="dialog" aria-modal="true" aria-labelledby="co-title">
+    <div class="modal">
+      <button class="icon-btn" id="co-close" style="position:absolute;top:16px;right:16px" aria-label="Close">✕</button>
+      <div id="co-form-wrap">
+        <h3 id="co-title">Complete your order</h3>
+        <p class="sub">We'll confirm payment with you on WhatsApp. No card, no online gateway.</p>
+        <form id="checkout-form" class="modal-grid" novalidate>
+          <div class="field full"><label for="co-name">Full name</label><input id="co-name" required placeholder="Your name" /></div>
+          <div class="field"><label for="co-phone">Phone (for WhatsApp)</label><input id="co-phone" required placeholder="98XXXXXXXX" inputmode="tel" /></div>
+          <div class="field"><label for="co-email">Email <span class="hint">(optional)</span></label><input id="co-email" type="email" placeholder="you@example.com" /></div>
+          <div class="field full"><label for="co-addr">Delivery address</label><textarea id="co-addr" rows="2" required placeholder="House, road, area, city"></textarea></div>
+          <div class="field full"><label for="co-notes">Notes <span class="hint">(optional)</span></label><textarea id="co-notes" rows="2" placeholder="Delivery time, gift wrap, anything else"></textarea></div>
+          <div class="notice notice-error" id="co-error" hidden></div>
+          <div class="full"><button class="btn" type="submit" id="co-submit" style="width:100%">Place order</button></div>
+        </form>
+      </div>
+      <div id="co-success" class="order-success" hidden>
+        <div class="tick">✓</div>
+        <h3>Order placed</h3>
+        <div class="oid" id="co-order-id"></div>
+        <div class="steps" id="co-steps"></div>
+        <button class="btn btn-wa" id="co-wa" style="width:100%">Send payment message on WhatsApp</button>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <a class="btn btn-ghost" id="co-orders" style="flex:1" href="/account.html">Track my orders</a>
+          <button class="btn" id="co-continue" style="flex:1">Continue shopping</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

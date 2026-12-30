@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin — Koyel's Collection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-side">
+      <a class="logo" href="/" style="text-decoration:none"><span style="color:var(--gold);font-weight:700">Koyel's</span> <span style="font-size:13px;opacity:.7">Admin</span></a>
+      <nav class="admin-nav">
+        <a href="#" data-view="dashboard" class="active">Dashboard <span class="pill" id="pill-pending">0</span></a>
+        <a href="#" data-view="orders">Orders</a>
+        <a href="#" data-view="report">Sales report</a>
+        <a href="#" data-view="customers">Customers</a>
+        <a href="#" data-view="products">Products</a>
+        <a href="#" data-view="categories">Categories</a>
+      </nav>
+      <div class="admin-foot">
+        <a data-wa href="#" target="_blank" rel="noopener" style="text-decoration:none;color:var(--gold-soft)">WhatsApp support</a>
+        <a href="/" style="text-decoration:none">← Back to shop</a>
+        <a href="#" id="admin-changepw" style="text-decoration:none;color:#B89B6E">Change password</a>
+        <a href="#" id="admin-signout" style="text-decoration:none;color:#B89B6E">Sign out</a>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div id="view-dashboard">
+        <h1>Dashboard</h1>
+        <div class="admin-toolbar"><span class="dim">Live across the store. Orders confirm by WhatsApp.</span></div>
+        <div class="stat-grid" id="stat-grid"><p class="dim">Loading…</p></div>
+        <h2 style="font-size:19px;color:var(--maroon-deep);margin:8px 0 14px">Recent orders</h2>
+        <div class="data-table-wrap" id="recent-orders"><p class="dim">Loading…</p></div>
+      </div>
+
+      <div id="view-orders" hidden>
+        <h1>Orders</h1>
+        <div class="admin-toolbar">
+          <select id="order-filter" style="border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;font:inherit">
+            <option value="all">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <span class="dim" id="order-count"></span>
+        </div>
+        <div class="data-table-wrap" id="orders-table"><p class="dim">Loading…</p></div>
+      </div>
+
+      <div id="view-report" hidden>
+        <h1>Sales report</h1>
+        <div class="admin-toolbar"><span class="dim">Confirmed sales · last 30 days</span></div>
+        <div class="stat-grid" id="report-summary"><p class="dim">Loading…</p></div>
+        <h2 style="font-size:19px;color:var(--maroon-deep);margin:18px 0 10px">Revenue by day</h2>
+        <div id="report-daily" class="data-table-wrap"><p class="dim">Loading…</p></div>
+        <h2 style="font-size:19px;color:var(--maroon-deep);margin:18px 0 10px">Top selling products</h2>
+        <div class="data-table-wrap" id="report-products"><p class="dim">Loading…</p></div>
+      </div>
+
+      <div id="view-customers" hidden>
+        <h1>Customers</h1>
+        <div class="admin-toolbar"><span class="dim" id="customer-count"></span></div>
+        <div class="data-table-wrap" id="customers-table"><p class="dim">Loading…</p></div>
+      </div>
+
+      <div id="view-products" hidden>
+        <h1>Products</h1>
+        <div class="admin-toolbar">
+          <span class="dim" id="product-count"></span>
+          <button class="btn btn-sm" id="add-product">Add product</button>
+        </div>
+        <div class="data-table-wrap" id="products-table"><p class="dim">Loading…</p></div>
+      </div>
+
+      <div id="view-categories" hidden>
+        <h1>Categories</h1>
+        <div class="admin-toolbar">
+          <span class="dim" id="category-count"></span>
+          <form id="add-category-form" style="display:flex;gap:8px">
+            <input name="name" required placeholder="New category name" style="border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;font:inherit" />
+            <button type="submit" class="btn btn-sm">Add category</button>
+          </form>
+        </div>
+        <div class="data-table-wrap" id="categories-table"><p class="dim">Loading…</p></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Product add/edit modal -->
+  <div class="modal-veil" id="prod-veil">
+    <div class="modal" style="width:min(560px,94vw)">
+      <h3 id="prod-title">Add product</h3>
+      <p class="sub">These are what customers see on the shop.</p>
+      <form id="prod-form">
+        <input type="hidden" id="p-id" />
+        <div class="modal-grid">
+          <div class="field full"><label>Product name</label><input name="name" required /></div>
+          <div class="field"><label>Category</label><input name="category" required placeholder="Sarees, Kurtis, Suits, Lehengas, Dupattas, Blouses" /></div>
+          <div class="field"><label>Price (INR)</label><input name="price" type="number" min="0" step="0.01" required /></div>
+          <div class="field full"><label>Description</label><textarea name="description" rows="3"></textarea></div>
+          <div class="field full">
+            <label>Image</label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <input name="image" type="text" placeholder="https://…  or upload a picture from your PC" style="flex:1;min-width:200px" />
+              <label class="btn btn-ghost btn-sm" style="cursor:pointer;white-space:nowrap">
+                Upload from your PC<input id="p-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden />
+              </label>
+              <img id="p-preview" alt="Image preview" style="width:46px;height:46px;object-fit:cover;border:1px solid var(--line);border-radius:var(--radius);display:none" />
+            </div>
+            <p class="dim" id="p-img-msg" style="min-height:14px;margin-top:6px"></p>
+          </div>
+          <div class="field"><label>Sizes (comma-separated)</label><input name="sizes" placeholder="S,M,L,XL" /></div>
+          <div class="field"><label>Stock</label><input name="stock" type="number" min="0" /></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="prod-cancel">Cancel</button>
+          <button type="submit" class="btn">Save product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order detail modal -->
+  <div class="modal-veil" id="order-detail-veil">
+    <div class="modal" style="width:min(520px,94vw)">
+      <h3 id="od-title">Order</h3>
+      <div id="od-body" style="font-size:14px"></div>
+      <div class="modal-actions" id="od-actions"></div>
+    </div>
+  </div>
+
+  <!-- Customer history modal -->
+  <div class="modal-veil" id="ch-veil">
+    <div class="modal" style="width:min(620px,94vw)">
+      <h3 id="ch-title">Order history</h3>
+      <div id="ch-body" style="font-size:14px"></div>
+      <div class="modal-actions"><button class="btn btn-ghost" id="ch-close">Close</button></div>
+    </div>
+  </div>
+
+  <!-- Change password modal -->
+  <div class="modal-veil" id="chpw-veil">
+    <div class="modal" style="width:min(440px,94vw)">
+      <h3>Change password</h3>
+      <p class="sub">Use your admin account's current password.</p>
+      <form id="chpw-form">
+        <div class="field"><label>Current password</label><input type="password" name="current" required autocomplete="current-password" /></div>
+        <div class="field"><label>New password</label><input type="password" name="new" minlength="6" required autocomplete="new-password" /></div>
+        <p class="dim" id="chpw-msg" style="min-height:18px"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="chpw-cancel">Cancel</button>
+          <button type="submit" class="btn">Save new password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    (async function main() {
+      const u = Auth.user();
+      if (!u || !u.is_admin) { Auth.clear(); location.href = '/auth.html?next=admin'; return; }
+
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => [...document.querySelectorAll(s)];
+      const badge = { pending: ['badge-pending', 'Pending'], confirmed: ['badge-confirmed', 'Confirmed'], cancelled: ['badge-cancelled', 'Cancelled'] };
+      const itemStr = (items) => items.map((i) => `${esc(i.product_name)}${i.size ? ` (${esc(i.size)})` : ''} ×${i.quantity}`).join(' · ');
+
+      $$('.admin-nav a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); showView(a.dataset.view); }));
+      $('#admin-signout').addEventListener('click', (e) => { e.preventDefault(); Auth.clear(); location.href = '/auth.html?next=admin'; });
+
+      $('#admin-changepw').addEventListener('click', (e) => { e.preventDefault(); $('#chpw-msg').textContent = ''; $('#chpw-veil').classList.add('open'); });
+      $('#chpw-cancel').addEventListener('click', () => $('#chpw-veil').classList.remove('open'));
+      $('#chpw-veil').addEventListener('click', (e) => { if (e.target === e.currentTarget) $('#chpw-veil').classList.remove('open'); });
+      $('#chpw-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = e.target;
+        const fbtn = f.querySelector('[type=submit]'); fbtn.disabled = true;
+        try {
+          await API.post('/api/auth/password', { current_password: f.current.value, new_password: f.new.value });
+          $('#chpw-veil').classList.remove('open');
+          f.reset();
+          $('#chpw-msg').textContent = 'Password updated.';
+        } catch (err) {
+          $('#chpw-msg').textContent = err.message || 'Could not change the password.';
+        } finally { fbtn.disabled = false; }
+      });
+
+      function showView(v) {
+        ['dashboard', 'orders', 'report', 'customers', 'products', 'categories'].forEach((x) => $(`#view-${x}`).hidden = x !== v);
+        $$('.admin-nav a').forEach((a) => a.classList.toggle('active', a.dataset.view === v));
+        if (v === 'dashboard') renderDashboard();
+        if (v === 'orders') renderOrders();
+        if (v === 'report') renderReport();
+        if (v === 'customers') renderCustomers();
+        if (v === 'products') renderProducts();
+        if (v === 'categories') renderCategories();
+      }
+
+      async function renderDashboard() {
+        const s = await API.get('/api/admin/stats').catch(() => ({ pending: 0, confirmed: 0, cancelled: 0, revenue: 0, customers: 0 }));
+        $('#pill-pending').textContent = s.pending;
+        $('#stat-grid').innerHTML = `
+          <div class="stat-card hl"><div class="num">${s.pending}</div><div class="lbl">Pending payment</div></div>
+          <div class="stat-card"><div class="num">${s.confirmed}</div><div class="lbl">Confirmed</div></div>
+          <div class="stat-card"><div class="num">${money(s.revenue)}</div><div class="lbl">Revenue (confirmed)</div></div>
+          <div class="stat-card"><div class="num">${s.customers}</div><div class="lbl">Customers</div></div>`;
+        const orders = (await API.get('/api/admin/orders').catch(() => [])).slice(0, 5);
+        $('#recent-orders').innerHTML = orders.length ? ordersTable(orders, { limit: true }) : `<p class="dim" style="padding:18px">No orders yet.</p>`;
+        wireTable($('#recent-orders'), orders);
+      }
+
+      function ordersTable(orders, opts = {}) {
+        return `<table class="data"><thead><tr>
+          <th>Order</th><th>Customer</th><th>Items</th><th class="dim">Placed</th><th>Total</th><th>Status</th><th></th>
+        </tr></thead><tbody>
+        ${orders.map((o) => `
+          <tr>
+            <td class="strong">#${o.id}</td>
+            <td>${esc(o.customer_name || '—')}<div class="dim">${esc(o.customer_phone || '')}</div></td>
+            <td class="dim">${itemStr(o.items)}</td>
+            <td class="dim">${new Date(o.created_at + 'Z').toLocaleString()}</td>
+            <td class="strong">${money(o.total)}</td>
+            <td><span class="badge ${badge[o.status]?.[0] || ''}">${badge[o.status]?.[1] || o.status}</span></td>
+            <td><div class="row-actions">
+              <button class="btn btn-ghost btn-sm" data-od="${o.id}">View</button>
+              <button class="btn btn-wa btn-sm" data-wa="${o.id}">WhatsApp</button>
+              ${o.status === 'pending' ? `<button class="btn btn-sm" data-confirm="${o.id}">Confirm</button>` : ''}
+            </div></td>
+          </tr>`).join('')}
+        </tbody></table>`;
+      }
+
+      function wireTable(container, orders) {
+        $$('[data-wa]', container).forEach((b) => b.onclick = async () => {
+          const r = await API.get(`/api/admin/orders/${b.dataset.wa}/whatsapp`);
+          window.open(r.wa_link, '_blank');
+        });
+        $$('[data-confirm]', container).forEach((b) => b.onclick = () => {
+          API.post(`/api/admin/orders/${b.dataset.confirm}/status`, { status: 'confirmed' })
+            .then(renderDashboard)
+            .catch((e) => alert(e.message));
+        });
+        $$('[data-od]', container).forEach((b) => b.onclick = () => {
+          showOrderDetail(orders.find((x) => x.id === Number(b.dataset.od)));
+        });
+      }
+
+      function showOrderDetail(o) {
+        if (!o) return;
+        $('#od-title').textContent = `Order #${o.id}`;
+        $('#od-body').innerHTML = `
+          <p style="margin:0 0 12px"><span class="badge ${badge[o.status]?.[0] || ''}">${badge[o.status]?.[1] || o.status}</span></p>
+          <p style="margin:4px 0"><strong>${esc(o.customer_name)}</strong> — ${esc(o.customer_phone || '—')}${o.customer_email ? `<div class="dim">${esc(o.customer_email)}</div>` : ''}</p>
+          ${o.customer_address ? `<p class="dim" style="margin:4px 0">Deliver to: ${esc(o.customer_address)}</p>` : ''}
+          <ul style="list-style:none;padding:0;margin:12px 0;border-top:1px dashed var(--line)">
+            ${o.items.map((i) => `<li style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line-soft)"><span class="dim">${esc(i.product_name)}${i.size ? ` (${esc(i.size)})` : ''} ×${i.quantity}</span><strong>${money(i.unit_price * i.quantity)}</strong></li>`).join('')}
+          </ul>
+          <p style="display:flex;justify-content:space-between;font-size:18px"><span>Total</span><strong style="font-family:var(--display)">${money(o.total)}</strong></p>
+          ${o.notes ? `<p class="dim" style="margin-top:10px">Note: ${esc(o.notes)}</p>` : ''}
+          ${o.whatsapp_confirmed_at ? `<p class="dim" style="margin-top:8px">Confirmed ${new Date(o.whatsapp_confirmed_at).toLocaleString()}</p>` : ''}`;
+        $('#od-actions').innerHTML = `
+          <button class="btn btn-ghost" id="od-close">Close</button>
+          ${o.status === 'pending' ? `<button class="btn" id="od-confirm">Confirm payment</button>` : ''}
+          <button class="btn btn-wa" id="od-wa">Open WhatsApp</button>`;
+        $('#od-close').onclick = closeDetail;
+        const c = $('#od-confirm'); if (c) c.onclick = () => API.post(`/api/admin/orders/${o.id}/status`, { status: 'confirmed' }).then(() => { closeDetail(); renderDashboard(); }).catch((e) => alert(e.message));
+        $('#od-wa').onclick = async () => { const r = await API.get(`/api/admin/orders/${o.id}/whatsapp`); window.open(r.wa_link, '_blank'); };
+        $('#order-detail-veil').classList.add('open');
+      }
+      function closeDetail() { $('#order-detail-veil').classList.remove('open'); }
+      $('#order-detail-veil').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeDetail(); });
+
+      async function renderOrders() {
+        const status = $('#order-filter').value;
+        const orders = await API.get(`/api/admin/orders?status=${status}`).catch(() => []);
+        $('#order-count').textContent = `${orders.length} ${orders.length === 1 ? 'order' : 'orders'}`;
+        $('#orders-table').innerHTML = orders.length ? ordersTable(orders) : `<p class="dim" style="padding:18px">No ${status === 'all' ? '' : esc(status)} orders.</p>`;
+        wireTable($('#orders-table'), orders);
+      }
+      $('#order-filter').addEventListener('change', renderOrders);
+
+      async function renderProducts() {
+        const prods = await API.get('/api/admin/products').catch(() => []);
+        $('#product-count').textContent = `${prods.length} products · ${prods.filter((p) => p.is_active).length} live`;
+        $('#products-table').innerHTML = `<table class="data"><thead><tr>
+          <th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead><tbody>
+          ${prods.map((p) => `<tr>
+            <td class="strong">${esc(p.name)}<div class="dim">${esc(p.description || '')}</div></td>
+            <td>${esc(p.category)}</td>
+            <td>${money(p.price)}</td>
+            <td>${p.stock}</td>
+            <td><span class="badge ${p.is_active ? 'badge-confirmed' : 'badge-cancelled'}">${p.is_active ? 'Live' : 'Hidden'}</span></td>
+            <td><div class="row-actions">
+              <button class="btn btn-ghost btn-sm" data-edit="${p.id}">Edit</button>
+              <button class="btn btn-ghost btn-sm" data-toggle="${p.id}">${p.is_active ? 'Hide' : 'Show'}</button>
+              <button class="btn btn-ghost btn-sm" data-del-product="${p.id}">Delete</button>
+            </div></td>
+          </tr>`).join('')}
+        </tbody></table>`;
+        $$('#products-table [data-edit]').forEach((b) => b.onclick = () => openProductForm(prods.find((x) => x.id === Number(b.dataset.edit))));
+        $$('#products-table [data-toggle]').forEach((b) => b.onclick = () => {
+          const p = prods.find((x) => x.id === Number(b.dataset.toggle));
+          API.put(`/api/admin/products/${p.id}`, { is_active: p.is_active ? 0 : 1 }).then(renderProducts).catch((e) => alert(e.message));
+        });
+        $$('#products-table [data-del-product]').forEach((b) => b.onclick = () => {
+          const p = prods.find((x) => x.id === Number(b.dataset.delProduct));
+          if (!confirm(`Delete product "${p.name}"?`)) return;
+          API.del(`/api/admin/products/${p.id}`).then(renderProducts).catch((e) => alert(e.message));
+        });
+      }
+
+      function resetImagePicker() {
+        $('#p-file').value = '';
+        $('#p-preview').style.display = 'none';
+        $('#p-img-msg').textContent = '';
+      }
+
+      function openProductForm(p) {
+        $('#prod-title').textContent = p ? `Edit — ${p.name}` : 'Add product';
+        const f = $('#prod-form');
+        f.name.value = p?.name || ''; f.category.value = p?.category || ''; f.price.value = p?.price ?? '';
+        f.description.value = p?.description || ''; f.image.value = p?.image || ''; f.sizes.value = p?.sizes || ''; f.stock.value = p?.stock ?? '';
+        $('#p-id').value = p?.id || '';
+        resetImagePicker();
+        $('#prod-veil').classList.add('open');
+      }
+      $('#add-product').onclick = () => { $('#prod-form').reset(); $('#p-id').value = ''; openProductForm(); };
+      $('#prod-cancel').onclick = () => $('#prod-veil').classList.remove('open');
+      $('#prod-veil').addEventListener('click', (e) => { if (e.target === e.currentTarget) $('#prod-veil').classList.remove('open'); });
+      $('#p-file').addEventListener('change', async () => {
+        const file = $('#p-file').files[0];
+        const msg = $('#p-img-msg');
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) { msg.textContent = 'That file is over 5MB — choose a smaller image.'; return; }
+        msg.textContent = 'Uploading…';
+        const reader = new FileReader();
+        reader.onerror = () => { msg.textContent = 'Could not read that file.'; };
+        reader.onload = async () => {
+          try {
+            const r = await API.post('/api/admin/upload', { data: reader.result });
+            $('#prod-form').image.value = r.path;
+            const prev = $('#p-preview');
+            prev.src = r.path; prev.style.display = 'block';
+            msg.textContent = 'Image uploaded.';
+          } catch (err) {
+            msg.textContent = err.message || 'Upload failed.';
+            $('#p-file').value = '';
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      $('#prod-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = e.target, id = $('#p-id').value;
+        const body = Object.fromEntries(new FormData(f).entries());
+        if (id) { await API.put(`/api/admin/products/${id}`, body); } else { await API.post('/api/admin/products', body); }
+        $('#prod-veil').classList.remove('open');
+        renderProducts();
+      });
+
+      async function renderReport() {
+        const s = await API.get('/api/admin/sales').catch(() => ({ daily: [], by_status: [], top_products: [] }));
+        const totalRev = s.daily.reduce((a, d) => a + d.revenue, 0);
+        const totalOrders = s.daily.reduce((a, d) => a + d.orders, 0);
+        const confirmedCnt = (s.by_status.find((x) => x.status === 'confirmed') || { c: 0 }).c;
+        const pendingCnt = (s.by_status.find((x) => x.status === 'pending') || { c: 0 }).c;
+        const avg = totalOrders ? Math.round(totalRev / totalOrders) : 0;
+        $('#report-summary').innerHTML = `
+          <div class="stat-card hl"><div class="num">${money(totalRev)}</div><div class="lbl">Sales (30 days)</div></div>
+          <div class="stat-card"><div class="num">${totalOrders}</div><div class="lbl">Orders confirmed</div></div>
+          <div class="stat-card"><div class="num">${money(avg)}</div><div class="lbl">Avg order value</div></div>
+          <div class="stat-card"><div class="num">${confirmedCnt}</div><div class="lbl">Confirmed · ${pendingCnt} pending</div></div>`;
+        const max = Math.max(...s.daily.map((d) => d.revenue), 1);
+        $('#report-daily').innerHTML = s.daily.length ? `
+          <div style="display:flex;gap:6px;align-items:flex-end;height:160px;border-bottom:1px solid var(--line);padding:0 2px">
+            ${s.daily.map((d) => `<div title="${esc(d.date)} — ${money(d.revenue)} (${d.orders} orders)" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:3px">
+              <div style="width:100%;max-width:20px;background:${d.revenue ? 'var(--gold)' : 'var(--line-soft)'};border-radius:2px 2px 0 0;height:${Math.max((d.revenue / max) * 140, d.revenue ? 4 : 2)}px"></div>
+            </div>`).join('')}
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink);opacity:.55;margin-top:6px">
+            <span>${esc(s.daily[0].date)}</span><span>${esc(s.daily[s.daily.length - 1].date)}</span>
+          </div>` : `<p class="dim" style="padding:18px">No confirmed sales in the last 30 days.</p>`;
+        $('#report-products').innerHTML = s.top_products.length ? `<table class="data"><thead><tr>
+          <th>Product</th><th>Units sold</th><th>Revenue</th></tr></thead><tbody>
+          ${s.top_products.map((p) => `<tr>
+            <td class="strong">${esc(p.product_name)}</td>
+            <td>${p.units}</td>
+            <td class="strong">${money(p.revenue)}</td>
+          </tr>`).join('')}
+        </tbody></table>` : `<p class="dim" style="padding:18px">No product sales recorded yet.</p>`;
+      }
+
+      let customerCache = [];
+      async function renderCustomers() {
+        const cs = await API.get('/api/admin/customers').catch(() => []);
+        customerCache = cs;
+        $('#customer-count').textContent = `${cs.length} customer${cs.length === 1 ? '' : 's'}`;
+        $('#customers-table').innerHTML = cs.length ? `<table class="data"><thead><tr>
+          <th>Customer</th><th>Contact</th><th>Orders</th><th>Spent (confirmed)</th><th>Last activity</th><th></th>
+        </tr></thead><tbody>
+          ${cs.map((c) => `<tr>
+            <td class="strong">${esc(c.name)}<div class="dim">${esc(c.email || '')}</div></td>
+            <td>${esc(c.phone || '—')}${c.phone ? `<a data-wac="${c.id}" style="color:var(--green);font-weight:600;text-decoration:none">WhatsApp</a>` : ''}</td>
+            <td>${c.orders}<div class="dim">${c.confirmed} confirmed</div></td>
+            <td class="strong">${money(c.spent)}</td>
+            <td class="dim">${c.last_order_at ? new Date(c.last_order_at + 'Z').toLocaleDateString() : '—'}</td>
+            <td><button class="btn btn-ghost btn-sm" data-ch="${c.id}">History</button></td>
+          </tr>`).join('')}
+        </tbody></table>` : `<p class="dim" style="padding:18px">No registered customers yet.</p>`;
+        $$('#customers-table [data-wac]').forEach((a) => a.onclick = () => {
+          const c = customerCache.find((x) => x.id === Number(a.dataset.wac));
+          if (c?.wa_link) window.open(c.wa_link, '_blank');
+        });
+        $$('#customers-table [data-ch]').forEach((b) => b.onclick = () => showCustomerHistory(Number(b.dataset.ch)));
+      }
+
+      function showCustomerHistory(id) {
+        const c = customerCache.find((x) => x.id === id);
+        if (!c) return;
+        $('#ch-title').textContent = `Order history — ${c.name}`;
+        $('#ch-body').innerHTML = `<p class="dim">Loading…</p>`;
+        $('#ch-veil').classList.add('open');
+        API.get(`/api/admin/customers/${id}/orders`).then((orders) => {
+          $('#ch-body').innerHTML = orders.length ? `<div class="data-table-wrap">${ordersTable(orders, { limit: true })}</div>` : `<p class="dim">No orders yet for this customer.</p>`;
+          wireTable($('#ch-body'), orders);
+        }).catch((e) => { $('#ch-body').innerHTML = `<p class="dim">${esc(e.message || 'Could not load orders.')}</p>`; });
+      }
+
+      $('#ch-close').onclick = () => $('#ch-veil').classList.remove('open');
+      $('#ch-veil').addEventListener('click', (e) => { if (e.target === e.currentTarget) $('#ch-veil').classList.remove('open'); });
+
+      async function renderCategories() {
+        const cats = await API.get('/api/admin/categories').catch(() => []);
+        $('#category-count').textContent = `${cats.length} categor${cats.length === 1 ? 'y' : 'ies'}`;
+        $('#categories-table').innerHTML = `<table class="data"><thead><tr>
+          <th>Category name</th><th>Products</th><th></th></tr></thead><tbody>
+          ${cats.map((c) => `<tr>
+            <td class="strong">${esc(c.name)}</td>
+            <td>${c.product_count}</td>
+            <td><div class="row-actions">
+              <button class="btn btn-ghost btn-sm" data-del-cat="${esc(c.name)}">Delete</button>
+            </div></td>
+          </tr>`).join('')}
+        </tbody></table>`;
+        $$('#categories-table [data-del-cat]').forEach((b) => b.onclick = () => {
+          if (!confirm(`Delete category "${b.dataset.delCat}"? This won't delete products, but they will have no category.`)) return;
+          API.del(`/api/admin/categories/${encodeURIComponent(b.dataset.delCat)}`).then(renderCategories).catch((e) => alert(e.message));
+        });
+      }
+
+      $('#add-category-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const f = e.target;
+        await API.post('/api/admin/categories', { name: f.name.value }).then(() => { f.reset(); renderCategories(); }).catch((e) => alert(e.message));
+      };
+
+      renderDashboard();
+    })();
+  </script>
+</body>
+</html>
